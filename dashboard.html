@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Founder Scout</title>
+<style>
+/* ── Reset & base ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #0d0f1a;
+  --surface:      #161928;
+  --surface2:     #1e2235;
+  --border:       #2a2f48;
+  --border-light: #363d5c;
+  --accent:       #6366f1;
+  --accent-hover: #818cf8;
+  --accent-dim:   rgba(99,102,241,.15);
+  --success:      #10b981;
+  --warning:      #f59e0b;
+  --danger:       #f43f5e;
+  --sky:          #38bdf8;
+  --purple:       #a78bfa;
+  --text:         #e2e8f0;
+  --text-muted:   #7c87a2;
+  --text-faint:   #4a5268;
+  --radius:       8px;
+  --shadow:       0 4px 20px rgba(0,0,0,.4);
+}
+
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+a { color: var(--accent-hover); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Header ───────────────────────────────────────────────────────────── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-logo {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.header-logo span { color: var(--accent); }
+.header-tagline {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  transition: background .15s, border-color .15s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--border); border-color: var(--border-light); }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover { background: rgba(244,63,94,.12); }
+
+/* ── Stats bar ────────────────────────────────────────────────────────── */
+.stats-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.stat-value.accent { color: var(--accent); }
+.stat-value.rocket { color: var(--warning); }
+.stat-value.company { color: var(--success); }
+
+/* ── Filters ──────────────────────────────────────────────────────────── */
+.filters {
+  padding: 14px 24px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+select, input[type="range"], input[type="text"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color .15s;
+}
+select:focus, input[type="text"]:focus { border-color: var(--accent); }
+select { cursor: pointer; padding-right: 6px; }
+input[type="range"] {
+  -webkit-appearance: none;
+  padding: 0;
+  height: 4px;
+  border-radius: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.range-val {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+  min-width: 24px;
+  text-align: right;
+}
+.toggle-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all .15s;
+  user-select: none;
+}
+.toggle-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent-hover);
+}
+.filter-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+/* ── Table container ──────────────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  padding: 0 24px 80px;
+}
+
+/* ── Table ────────────────────────────────────────────────────────────── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  table-layout: fixed;
+}
+
+col.col-rank     { width: 44px; }
+col.col-repo     { width: 240px; }
+col.col-type     { width: 160px; }
+col.col-score    { width: 100px; }
+col.col-stars    { width: 72px; }
+col.col-vel      { width: 72px; }
+col.col-cpm      { width: 72px; }
+col.col-novelty  { width: 68px; }
+col.col-clarity  { width: 68px; }
+col.col-founder  { width: 80px; }
+col.col-signals  { width: 76px; }
+col.col-rocket   { width: 46px; }
+col.col-actions  { width: 68px; }
+
+thead th {
+  padding: 10px 10px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+thead th.sortable { cursor: pointer; user-select: none; }
+thead th.sortable:hover { color: var(--text); }
+thead th.sort-asc  { color: var(--accent); }
+thead th.sort-desc { color: var(--accent); }
+thead th.sort-asc::after  { content: " ↑"; }
+thead th.sort-desc::after { content: " ↓"; }
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+tbody tr:hover { background: var(--surface2); }
+tbody tr.detail-row { background: var(--surface2); }
+tbody tr.detail-row:hover { background: var(--surface2); }
+
+td {
+  padding: 10px 10px;
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* rank */
+.rank { color: var(--text-faint); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* repo cell */
+.repo-cell { min-width: 0; }
+.repo-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.repo-name a { color: var(--text); }
+.repo-name a:hover { color: var(--accent-hover); text-decoration: none; }
+.repo-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.repo-meta {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.repo-lang {
+  font-size: 10px;
+  color: var(--text-faint);
+  background: var(--border);
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+.repo-topic {
+  font-size: 10px;
+  color: var(--text-faint);
+  background: var(--border);
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+/* type badge */
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 12px;
+  white-space: nowrap;
+  letter-spacing: .3px;
+}
+.badge-ai          { background: rgba(167,139,250,.2); color: #a78bfa; border: 1px solid rgba(167,139,250,.3); }
+.badge-tool        { background: rgba(56,189,248,.18); color: #38bdf8; border: 1px solid rgba(56,189,248,.3); }
+.badge-infra       { background: rgba(16,185,129,.15); color: #10b981; border: 1px solid rgba(16,185,129,.3); }
+.badge-saas        { background: rgba(245,158,11,.15); color: #f59e0b; border: 1px solid rgba(245,158,11,.3); }
+.badge-deep        { background: rgba(244,63,94,.15);  color: #f43f5e; border: 1px solid rgba(244,63,94,.3); }
+.badge-internal    { background: rgba(107,114,128,.2); color: #9ca3af; border: 1px solid rgba(107,114,128,.3); }
+.badge-wrapper     { background: rgba(234,179,8,.15);  color: #eab308; border: 1px solid rgba(234,179,8,.3); }
+.badge-other       { background: rgba(107,114,128,.15);color: #9ca3af; border: 1px solid rgba(107,114,128,.3); }
+
+/* score */
+.score-num { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score-bar-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 4px;
+}
+.score-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width .3s;
+}
+.score-low    .score-bar-fill { background: var(--danger); }
+.score-mid    .score-bar-fill { background: var(--warning); }
+.score-high   .score-bar-fill { background: var(--success); }
+.score-top    .score-bar-fill { background: var(--accent); }
+.score-low    .score-num { color: var(--danger); }
+.score-mid    .score-num { color: var(--warning); }
+.score-high   .score-num { color: var(--success); }
+.score-top    .score-num { color: var(--accent); }
+
+/* metric cells */
+.metric { font-variant-numeric: tabular-nums; font-size: 13px; }
+.metric-sub { font-size: 10px; color: var(--text-faint); }
+
+/* signal dots */
+.signals { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 2px; }
+.signal-dot {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.signal-on  { background: rgba(16,185,129,.18); color: #10b981; }
+.signal-off { background: var(--border); color: var(--text-faint); opacity:.6; }
+
+/* rocket */
+.rocket-badge {
+  font-size: 16px;
+  line-height: 1;
+  display: block;
+  text-align: center;
+}
+.rocket-sub { font-size: 9px; color: var(--text-faint); text-align: center; margin-top: 1px; }
+
+/* founder */
+.founder-cell { font-size: 12px; }
+.founder-num { font-weight: 600; font-variant-numeric: tabular-nums; }
+.founder-label { color: var(--text-faint); font-size: 10px; }
+
+/* actions */
+.action-btns { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.btn-save {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-save:hover { border-color: var(--accent); color: var(--accent); }
+.btn-save.saved { background: var(--accent-dim); border-color: var(--accent); color: var(--accent-hover); font-weight: 600; }
+.btn-expand {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  transition: all .15s;
+}
+.btn-expand:hover { border-color: var(--border-light); color: var(--text); }
+.btn-expand.open { background: var(--surface2); color: var(--text); }
+
+/* ── Expanded detail row ──────────────────────────────────────────────── */
+.detail-panel {
+  padding: 14px 16px 18px;
+  background: var(--surface2);
+  border-left: 3px solid var(--accent);
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+}
+.detail-section h4 {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.detail-summary {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.detail-flags {
+  font-size: 12px;
+  color: var(--danger);
+}
+.detail-flags:empty::before { content: "None"; color: var(--text-faint); }
+.detail-founder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.founder-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  object-fit: cover;
+}
+.founder-info { font-size: 12px; }
+.founder-info a { color: var(--accent-hover); }
+.founder-info .bio { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+.detail-topics { display: flex; gap: 5px; flex-wrap: wrap; }
+.topic-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--border);
+  color: var(--text-muted);
+}
+.detail-links { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+
+/* ── Empty state ──────────────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-muted);
+}
+.empty-state h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+.empty-state p  { font-size: 13px; line-height: 1.7; max-width: 400px; margin: 0 auto; }
+
+/* ── Loading ─────────────────────────────────────────────────────────── */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 12px;
+  color: var(--text-muted);
+}
+.spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Shortlist panel ──────────────────────────────────────────────────── */
+.shortlist-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 200;
+  backdrop-filter: blur(2px);
+}
+.shortlist-overlay.open { display: block; }
+.shortlist-panel {
+  position: fixed;
+  right: 0; top: 0; bottom: 0;
+  width: 420px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  z-index: 201;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .25s cubic-bezier(.4,0,.2,1);
+}
+.shortlist-panel.open { transform: translateX(0); }
+.panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-header h2 { font-size: 16px; font-weight: 700; }
+.panel-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px;
+  transition: color .15s;
+}
+.panel-close:hover { color: var(--text); }
+.panel-body { flex: 1; overflow-y: auto; padding: 12px 20px; }
+.panel-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+}
+.shortlist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.shortlist-item:last-child { border-bottom: none; }
+.shortlist-item-info { flex: 1; min-width: 0; }
+.shortlist-item-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shortlist-item-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.shortlist-item-score { font-weight: 700; font-size: 15px; color: var(--accent); white-space: nowrap; }
+.btn-remove-shortlist { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 16px; padding: 2px; transition: color .15s; }
+.btn-remove-shortlist:hover { color: var(--danger); }
+.shortlist-empty { color: var(--text-muted); text-align: center; padding: 40px 0; font-size: 13px; }
+
+/* ── Scrollbar ────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+/* ── Responsive tweaks ────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .table-wrap { padding: 0 12px 80px; }
+  .filters { padding: 10px 12px; }
+  .stats-bar { padding: 10px 12px; }
+  .header { padding: 12px; }
+  .shortlist-panel { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div>
+    <div class="header-logo">GitHub <span>Founder Scout</span></div>
+    <div class="header-tagline">Early-stage talent intelligence for VC</div>
+  </div>
+  <div class="header-right">
+    <button class="btn" onclick="exportAllCSV()" title="Export visible rows as CSV">⬇ Export CSV</button>
+    <button class="btn btn-primary" onclick="openShortlist()">
+      ★ Shortlist <span id="shortlist-count" style="background:rgba(255,255,255,.2);border-radius:10px;padding:1px 7px;font-size:11px;">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ── Stats bar ───────────────────────────────────────────────────────── -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat"><div class="stat-value accent" id="stat-total">–</div><div class="stat-label">Repos Analyzed</div></div>
+  <div class="stat"><div class="stat-value" id="stat-avg">–</div><div class="stat-label">Avg Score</div></div>
+  <div class="stat"><div class="stat-value rocket" id="stat-rockets">–</div><div class="stat-label">🚀 Rockets</div></div>
+  <div class="stat"><div class="stat-value company" id="stat-companies">–</div><div class="stat-label">Companies</div></div>
+  <div class="stat"><div class="stat-value" id="stat-visible">–</div><div class="stat-label">Visible</div></div>
+</div>
+
+<!-- ── Filters ─────────────────────────────────────────────────────────── -->
+<div class="filters">
+  <div class="filter-group">
+    <span class="filter-label">Type</span>
+    <select id="filter-type" onchange="applyFilters()">
+      <option value="">All Types</option>
+      <option>New Agent/AI</option>
+      <option>Developer Tool</option>
+      <option>Infrastructure/OSS</option>
+      <option>SaaS/Consumer</option>
+      <option>Deep Tech</option>
+      <option>Internal Tool</option>
+      <option>Wrapper/Derivative</option>
+      <option>Other</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Min score</span>
+    <input type="range" id="filter-score" min="0" max="100" value="0" step="5"
+           oninput="document.getElementById('score-val').textContent=this.value; applyFilters()">
+    <span class="range-val" id="score-val">0</span>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Search</span>
+    <input type="text" id="filter-search" placeholder="repo, owner, language…"
+           oninput="applyFilters()" style="width:200px">
+  </div>
+  <div class="filter-group">
+    <div class="toggle-pill" id="pill-rockets"   onclick="togglePill('rockets')"   >🚀 Rockets only</div>
+    <div class="toggle-pill" id="pill-companies" onclick="togglePill('companies')" >🏢 Companies</div>
+    <div class="toggle-pill" id="pill-traction"  onclick="togglePill('traction')"  >📈 Traction</div>
+    <div class="toggle-pill" id="pill-shortlist" onclick="togglePill('shortlist')" >★ Shortlisted</div>
+  </div>
+  <span class="filter-count" id="filter-count"></span>
+</div>
+
+<!-- ── Table ───────────────────────────────────────────────────────────── -->
+<div class="table-wrap">
+  <div id="table-container">
+    <div class="loading">
+      <div class="spinner"></div>
+      <span>Loading repos…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Shortlist panel ─────────────────────────────────────────────────── -->
+<div class="shortlist-overlay" id="shortlist-overlay" onclick="closeShortlist(event)">
+  <div class="shortlist-panel" id="shortlist-panel">
+    <div class="panel-header">
+      <h2>★ Shortlist</h2>
+      <button class="panel-close" onclick="closeShortlist(null)">×</button>
+    </div>
+    <div class="panel-body" id="shortlist-body"></div>
+    <div class="panel-footer">
+      <button class="btn btn-primary" onclick="exportShortlistCSV()" style="flex:1">⬇ Export Shortlist CSV</button>
+      <button class="btn btn-danger"  onclick="clearShortlist()">Clear</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────────────
+let allData = [];
+let filteredData = [];
+let expandedRows = new Set();
+let sortState = { field: 'founder_score', dir: 'desc' };
+let pills = { rockets: false, companies: false, traction: false, shortlist: false };
+let shortlist = new Set(JSON.parse(localStorage.getItem('founder-shortlist') || '[]'));
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Data loading
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadData() {
+  try {
+    const resp = await fetch('/output/repos_scored.json');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    allData = await resp.json();
+    updateStats(allData);
+    applyFilters();
+  } catch (e) {
+    document.getElementById('table-container').innerHTML = `
+      <div class="empty-state">
+        <h3>No data found</h3>
+        <p>Run <code>python run.py</code> to scrape and score repos.<br>
+           Then refresh this page.<br><br>
+           <em>(Error: ${e.message})</em></p>
+      </div>`;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Stats
+// ─────────────────────────────────────────────────────────────────────────────
+function updateStats(data) {
+  const avg = data.length ? (data.reduce((s, r) => s + (r.founder_score || 0), 0) / data.length).toFixed(1) : '–';
+  document.getElementById('stat-total').textContent     = data.length;
+  document.getElementById('stat-avg').textContent       = avg;
+  document.getElementById('stat-rockets').textContent   = data.filter(r => r.is_rocket).length;
+  document.getElementById('stat-companies').textContent = data.filter(r => r.is_company).length;
+}
+
+function updateVisibleCount(n) {
+  document.getElementById('stat-visible').textContent = n;
+  document.getElementById('filter-count').textContent = `${n} shown`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Filters
+// ─────────────────────────────────────────────────────────────────────────────
+function applyFilters() {
+  const type    = document.getElementById('filter-type').value;
+  const minScore = parseInt(document.getElementById('filter-score').value, 10);
+  const search  = document.getElementById('filter-search').value.toLowerCase().trim();
+
+  filteredData = allData.filter(r => {
+    if (type   && r.project_type !== type)      return false;
+    if ((r.founder_score || 0) < minScore)      return false;
+    if (pills.rockets   && !r.is_rocket)        return false;
+    if (pills.companies && !r.is_company)       return false;
+    if (pills.traction  && !r.traction_signals) return false;
+    if (pills.shortlist && !shortlist.has(r.full_name)) return false;
+    if (search) {
+      const hay = `${r.full_name} ${r.owner} ${r.language} ${r.description} ${r.summary}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  sortData();
+  renderTable();
+  updateVisibleCount(filteredData.length);
+}
+
+function togglePill(key) {
+  pills[key] = !pills[key];
+  document.getElementById(`pill-${key}`).classList.toggle('active', pills[key]);
+  applyFilters();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sort
+// ─────────────────────────────────────────────────────────────────────────────
+function sortBy(field) {
+  if (sortState.field === field) {
+    sortState.dir = sortState.dir === 'desc' ? 'asc' : 'desc';
+  } else {
+    sortState = { field, dir: 'desc' };
+  }
+  sortData();
+  renderTable();
+}
+
+function sortData() {
+  const { field, dir } = sortState;
+  filteredData.sort((a, b) => {
+    let va = a[field] ?? 0, vb = b[field] ?? 0;
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    return dir === 'asc' ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Rendering helpers
+// ─────────────────────────────────────────────────────────────────────────────
+const TYPE_BADGES = {
+  'New Agent/AI':       'ai',
+  'Developer Tool':     'tool',
+  'Infrastructure/OSS': 'infra',
+  'SaaS/Consumer':      'saas',
+  'Deep Tech':          'deep',
+  'Internal Tool':      'internal',
+  'Wrapper/Derivative': 'wrapper',
+  'Other':              'other',
+};
+
+function badgeHtml(type) {
+  const cls = TYPE_BADGES[type] || 'other';
+  return `<span class="badge badge-${cls}">${esc(type || 'Other')}</span>`;
+}
+
+function scoreHtml(score) {
+  const s = score || 0;
+  const cls = s >= 80 ? 'score-top' : s >= 60 ? 'score-high' : s >= 40 ? 'score-mid' : 'score-low';
+  return `
+    <div class="${cls}">
+      <div class="score-num">${s.toFixed(1)}</div>
+      <div class="score-bar-track"><div class="score-bar-fill" style="width:${s}%"></div></div>
+    </div>`;
+}
+
+function numFmt(n) {
+  if (n == null || n === '') return '–';
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+  return n;
+}
+
+function signalHtml(signals, demo, isCompany) {
+  const s = (on, label) =>
+    `<span class="signal-dot ${on ? 'signal-on' : 'signal-off'}">${label}</span>`;
+  return `<div class="signals">
+    ${s(signals,   '📈')}
+    ${s(demo,      '🎬')}
+    ${s(isCompany, '🏢')}
+  </div>`;
+}
+
+function thSort(field, label, extraCls = '') {
+  const cls = sortState.field === field
+    ? `sortable sort-${sortState.dir}`
+    : 'sortable';
+  return `<th class="${cls} ${extraCls}" onclick="sortBy('${field}')">${label}</th>`;
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function daysLabel(d) {
+  if (d < 1)  return 'today';
+  if (d < 30) return `${d}d`;
+  if (d < 365) return `${Math.round(d/30)}mo`;
+  return `${(d/365).toFixed(1)}y`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main render
+// ─────────────────────────────────────────────────────────────────────────────
+function renderTable() {
+  if (!filteredData.length) {
+    document.getElementById('table-container').innerHTML = `
+      <div class="empty-state">
+        <h3>No repos match</h3>
+        <p>Try relaxing your filters or running the scraper to collect more data.</p>
+      </div>`;
+    return;
+  }
+
+  const rows = filteredData.map((r, idx) => buildRow(r, idx)).join('');
+
+  document.getElementById('table-container').innerHTML = `
+    <table>
+      <colgroup>
+        <col class="col-rank"> <col class="col-repo"> <col class="col-type">
+        <col class="col-score"> <col class="col-stars"> <col class="col-vel">
+        <col class="col-cpm"> <col class="col-novelty"> <col class="col-clarity">
+        <col class="col-founder"> <col class="col-signals"> <col class="col-rocket">
+        <col class="col-actions">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>#</th>
+          ${thSort('full_name',        'Repo',        'col-repo')}
+          ${thSort('project_type',     'Type')}
+          ${thSort('founder_score',    'Score')}
+          ${thSort('stars',            '★ Stars')}
+          ${thSort('star_velocity',    '★/day')}
+          ${thSort('commits_per_month','Commits/mo')}
+          ${thSort('novelty_score',    'Novelty')}
+          ${thSort('clarity_score',    'Clarity')}
+          ${thSort('founder_repos',    'Founder')}
+          <th>Signals</th>
+          <th title="Rocket: <30d old with 100+ stars">🚀</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">${rows}</tbody>
+    </table>`;
+}
+
+function buildRow(r, idx) {
+  const saved    = shortlist.has(r.full_name);
+  const expanded = expandedRows.has(r.full_name);
+  const topics   = (r.topics || []).slice(0, 3);
+
+  const row = `
+  <tr id="row-${idx}" class="${expanded ? 'expanded-parent' : ''}">
+    <td class="rank">${idx + 1}</td>
+    <td class="repo-cell">
+      <div class="repo-name">
+        <a href="${esc(r.html_url)}" target="_blank" rel="noopener" title="${esc(r.full_name)}">
+          ${esc(r.owner)}/<strong>${esc(r.name)}</strong>
+        </a>
+      </div>
+      <div class="repo-desc" title="${esc(r.description)}">${esc(r.description) || '<span style="color:var(--text-faint)">No description</span>'}</div>
+      <div class="repo-meta">
+        ${r.language ? `<span class="repo-lang">${esc(r.language)}</span>` : ''}
+        ${topics.map(t => `<span class="repo-topic">${esc(t)}</span>`).join('')}
+      </div>
+    </td>
+    <td>${badgeHtml(r.project_type)}</td>
+    <td>${scoreHtml(r.founder_score)}</td>
+    <td class="metric">${numFmt(r.stars)}</td>
+    <td class="metric">
+      ${r.star_velocity >= 1 ? `<strong>${r.star_velocity}</strong>` : (r.star_velocity || '–')}
+      <div class="metric-sub">per day</div>
+    </td>
+    <td class="metric">
+      ${r.commits_per_month || '–'}
+      <div class="metric-sub">/mo</div>
+    </td>
+    <td class="metric">${r.novelty_score || '–'}<span style="color:var(--text-faint)">/10</span></td>
+    <td class="metric">${r.clarity_score || '–'}<span style="color:var(--text-faint)">/10</span></td>
+    <td class="founder-cell">
+      <div><span class="founder-num">${r.founder_repos || 0}</span> <span class="founder-label">repos</span></div>
+      <div><span class="founder-num">${numFmt(r.founder_followers) || 0}</span> <span class="founder-label">followers</span></div>
+    </td>
+    <td>${signalHtml(r.traction_signals, r.has_demo, r.is_company)}</td>
+    <td>
+      ${r.is_rocket
+        ? `<div class="rocket-badge" title="${r.days_old}d old · ${r.stars} stars">🚀</div><div class="rocket-sub">${r.days_old}d</div>`
+        : `<span style="color:var(--text-faint);font-size:11px">${daysLabel(r.days_old || 0)}</span>`}
+    </td>
+    <td>
+      <div class="action-btns">
+        <button class="btn-save ${saved ? 'saved' : ''}"
+                onclick="toggleShortlist('${esc(r.full_name)}')"
+                id="save-btn-${idx}">
+          ${saved ? '★ Saved' : '☆ Save'}
+        </button>
+        <button class="btn-expand ${expanded ? 'open' : ''}"
+                onclick="toggleExpand(${idx})"
+                id="expand-btn-${idx}">
+          ${expanded ? '▲ Less' : '▼ More'}
+        </button>
+      </div>
+    </td>
+  </tr>`;
+
+  if (!expanded) return row;
+
+  return row + `<tr class="detail-row"><td colspan="13">${buildDetail(r)}</td></tr>`;
+}
+
+function buildDetail(r) {
+  const avatarSrc = r.founder_avatar || 'https://github.com/identicons/placeholder.png';
+  const profileUrl = `https://github.com/${esc(r.owner)}`;
+  const links = [];
+  if (r.html_url)  links.push(`<a href="${esc(r.html_url)}"  target="_blank">GitHub Repo</a>`);
+  if (r.homepage)  links.push(`<a href="${esc(r.homepage)}"  target="_blank">Homepage</a>`);
+  if (r.founder_blog) links.push(`<a href="${esc(r.founder_blog)}" target="_blank">Blog / Website</a>`);
+  if (r.founder_twitter) links.push(`<a href="https://twitter.com/${esc(r.founder_twitter)}" target="_blank">@${esc(r.founder_twitter)}</a>`);
+
+  return `<div class="detail-panel">
+    <div class="detail-grid">
+      <div class="detail-section">
+        <h4>AI Summary</h4>
+        <div class="detail-summary">${esc(r.summary) || '<em style="color:var(--text-faint)">No summary available.</em>'}</div>
+        ${r.red_flags ? `
+          <h4 style="margin-top:12px">⚠ Red Flags</h4>
+          <div class="detail-flags">${esc(r.red_flags)}</div>` : ''}
+      </div>
+      <div>
+        <div class="detail-section">
+          <h4>Founder</h4>
+          <div class="detail-founder">
+            <img class="founder-avatar" src="${esc(avatarSrc)}" alt="${esc(r.owner)}" onerror="this.style.display='none'">
+            <div class="founder-info">
+              <a href="${profileUrl}" target="_blank">@${esc(r.owner)}</a>
+              ${r.founder_name ? `<div>${esc(r.founder_name)}</div>` : ''}
+              ${r.founder_company ? `<div>${esc(r.founder_company)}</div>` : ''}
+              ${r.founder_bio ? `<div class="bio">${esc(r.founder_bio.slice(0, 100))}</div>` : ''}
+            </div>
+          </div>
+        </div>
+        ${(r.topics || []).length ? `
+        <div class="detail-section" style="margin-top:12px">
+          <h4>Topics</h4>
+          <div class="detail-topics">
+            ${(r.topics || []).map(t => `<span class="topic-tag">${esc(t)}</span>`).join('')}
+          </div>
+        </div>` : ''}
+        ${links.length ? `
+        <div class="detail-section" style="margin-top:12px">
+          <h4>Links</h4>
+          <div class="detail-links">${links.join('')}</div>
+        </div>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Row expand / collapse
+// ─────────────────────────────────────────────────────────────────────────────
+function toggleExpand(idx) {
+  const r = filteredData[idx];
+  if (!r) return;
+  if (expandedRows.has(r.full_name)) {
+    expandedRows.delete(r.full_name);
+  } else {
+    expandedRows.add(r.full_name);
+  }
+  renderTable();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shortlist
+// ─────────────────────────────────────────────────────────────────────────────
+function toggleShortlist(fullName) {
+  if (shortlist.has(fullName)) {
+    shortlist.delete(fullName);
+  } else {
+    shortlist.add(fullName);
+  }
+  localStorage.setItem('founder-shortlist', JSON.stringify([...shortlist]));
+  updateShortlistBadge();
+  renderTable();
+  if (document.getElementById('shortlist-panel').classList.contains('open')) {
+    renderShortlistPanel();
+  }
+}
+
+function updateShortlistBadge() {
+  document.getElementById('shortlist-count').textContent = shortlist.size;
+}
+
+function openShortlist() {
+  renderShortlistPanel();
+  document.getElementById('shortlist-overlay').classList.add('open');
+  document.getElementById('shortlist-panel').classList.add('open');
+}
+
+function closeShortlist(e) {
+  if (e && e.target !== document.getElementById('shortlist-overlay')) return;
+  document.getElementById('shortlist-overlay').classList.remove('open');
+  document.getElementById('shortlist-panel').classList.remove('open');
+}
+
+function renderShortlistPanel() {
+  const items = allData.filter(r => shortlist.has(r.full_name));
+  items.sort((a, b) => (b.founder_score || 0) - (a.founder_score || 0));
+
+  if (!items.length) {
+    document.getElementById('shortlist-body').innerHTML =
+      `<div class="shortlist-empty">No founders saved yet.<br>Click ☆ Save on any row to add them here.</div>`;
+    return;
+  }
+
+  document.getElementById('shortlist-body').innerHTML = items.map(r => `
+    <div class="shortlist-item">
+      <div class="shortlist-item-info">
+        <div class="shortlist-item-name">
+          <a href="${esc(r.html_url)}" target="_blank">${esc(r.full_name)}</a>
+        </div>
+        <div class="shortlist-item-meta">
+          ${badgeHtml(r.project_type)} · ${numFmt(r.stars)} ★
+          ${r.is_rocket ? ' · 🚀' : ''}
+        </div>
+        <div class="shortlist-item-meta" style="margin-top:4px;font-style:italic;color:var(--text-muted)">
+          ${esc((r.summary || '').slice(0, 120))}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="shortlist-item-score">${(r.founder_score || 0).toFixed(1)}</span>
+        <button class="btn-remove-shortlist" onclick="toggleShortlist('${esc(r.full_name)}')" title="Remove">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function clearShortlist() {
+  if (!shortlist.size) return;
+  if (!confirm(`Remove all ${shortlist.size} saved founders?`)) return;
+  shortlist.clear();
+  localStorage.setItem('founder-shortlist', '[]');
+  updateShortlistBadge();
+  renderShortlistPanel();
+  renderTable();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CSV export
+// ─────────────────────────────────────────────────────────────────────────────
+const CSV_COLS = [
+  'full_name','owner','founder_score','stars','star_velocity','commits_per_month',
+  'project_type','novelty_score','clarity_score','traction_signals','has_demo','is_company',
+  'founder_repos','founder_followers','is_rocket','days_old','language',
+  'created_at','html_url','summary','red_flags','description',
+];
+
+function toCSV(rows) {
+  const header = CSV_COLS.join(',');
+  const body = rows.map(r =>
+    CSV_COLS.map(f => {
+      const v = r[f] ?? '';
+      const s = Array.isArray(v) ? v.join(';') : String(v);
+      return s.includes(',') || s.includes('"') || s.includes('\n')
+        ? `"${s.replace(/"/g, '""')}"` : s;
+    }).join(',')
+  );
+  return [header, ...body].join('\n');
+}
+
+function downloadCSV(text, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = filename;
+  a.click();
+}
+
+function exportAllCSV() {
+  downloadCSV(toCSV(filteredData), `founder_scout_${yyyymmdd()}.csv`);
+}
+
+function exportShortlistCSV() {
+  const rows = allData.filter(r => shortlist.has(r.full_name));
+  rows.sort((a, b) => (b.founder_score || 0) - (a.founder_score || 0));
+  downloadCSV(toCSV(rows), `shortlist_${yyyymmdd()}.csv`);
+}
+
+function yyyymmdd() {
+  return new Date().toISOString().slice(0, 10).replace(/-/g, '');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Boot
+// ─────────────────────────────────────────────────────────────────────────────
+updateShortlistBadge();
+loadData();
+</script>
+</body>
+</html>
